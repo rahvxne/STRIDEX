@@ -1,0 +1,85 @@
+STRIDEX  |  Installation and hosting
+
+Extract the whole ZIP. In VS Code, open the STRIDEX folder that contains
+package.json and choose Terminal > New Terminal. Use Node.js 24 LTS with npm.
+On Windows, choose Command Prompt in Terminal if PowerShell blocks npm.ps1.
+
+PUBLIC DEPLOYMENT WITH CLOUDFLARE WORKERS AND D1
+
+1. Create a Cloudflare account at https://dash.cloudflare.com/ if needed.
+   In Workers & Pages, complete workers.dev subdomain setup if prompted.
+   Use an account where the Worker name stridex is available. Deploying to
+   a Worker of the same name replaces its currently published version.
+
+2. Run each of these commands once in the project folder.
+
+   npm ci
+   npx wrangler login
+   npx wrangler whoami
+   npx wrangler d1 create stridex-db
+
+   Authorize Wrangler in your browser. Check the account shown by whoami.
+   If you have multiple accounts, select the same one for all commands.
+   Copy the UUID labelled database_id or id in the D1 creation result.
+   The project supplies the DB binding. If asked to write a new config,
+   decline. If you already created stridex-db, use its existing UUID from
+   Cloudflare Dashboard > D1 SQL Database > stridex-db.
+
+3. Replace YOUR_DATABASE_ID with that UUID. Do not type angle brackets.
+
+   npm run cf:deploy -- YOUR_DATABASE_ID
+
+   This builds the website, writes a deployment configuration under dist,
+   applies pending SQL migrations to the remote stridex-db database, and
+   deploys the stridex Worker and its static assets. Confirm migrations
+   for the correct database when Wrangler asks. Use this command again
+   for later updates with the same database ID. The new public site has
+   its own runner accounts and starts with no real user records. The
+   existing private preview remains separate.
+
+4. Open the HTTPS workers.dev URL printed by Wrangler. Test signup using
+   a fresh account, save the recovery key, add an activity and refresh.
+   Save the key privately. Password resets use this key instead of email.
+   The app does not verify email ownership. Set up appropriate signup
+   protections and a privacy policy before collecting real user data.
+
+   For a custom domain, open your Worker in Cloudflare, choose Settings,
+   Domains & Routes, Add, Custom Domain. Use a domain on your Cloudflare
+   account. Install from the final URL so the app opens on that domain.
+
+INSTALL STRIDEX
+
+Use the top-right menu > Install STRIDEX from your browser. If no browser
+prompt appears, the site offers instructions for your device.
+
+iPhone or iPad    Open in Safari. Share > Add to Home Screen. Enable Open
+                  as Web App if shown, then tap Add.
+Android           Chrome menu > Install app or Add to Home screen > Install.
+Windows or Linux  In Chrome or Edge, choose the install icon in the address
+                  bar or use the browser's app installation menu.
+Mac               Safari > File > Add to Dock on macOS Sonoma or later.
+                  Chrome and Edge also support app installation.
+
+Installation gives the website its own launcher icon and window. A network
+connection is required to use the dashboard. The offline screen has a retry
+link. The service worker does not cache private records or sign-in responses.
+
+LOCAL DEVELOPMENT ONLY
+
+After npm ci, run the following commands in order. Apply the local migration
+once on an empty local database. Skip that line on later runs.
+
+node scripts/test-runner.mjs
+npm run build
+npm run cf:check
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_cool_marrow.sql
+npm run dev
+
+Use the localhost URL printed by the server. Stop with Ctrl+C.
+The cf:check command uses Wrangler's dry run and never publishes.
+For later local sessions, run npm run dev.
+
+Reference
+https://developers.cloudflare.com/d1/cli-commands/
+https://developers.cloudflare.com/workers/wrangler/commands/workers/
+https://developers.cloudflare.com/workers/configuration/routing/custom-domains/

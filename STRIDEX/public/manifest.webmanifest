@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "STRIDEX",
+  "short_name": "STRIDEX",
+  "description": "Run, plan workouts and track your training.",
+  "lang": "en",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#040404",
+  "theme_color": "#040404",
+  "categories": ["sports", "health", "lifestyle"],
+  "icons": [
+    {"src":"/icon-192.png","type":"image/png","sizes":"192x192","purpose":"any"},
+    {"src":"/icon-512.png","type":"image/png","sizes":"512x512","purpose":"any"},
+    {"src":"/maskable.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+  ]
+}
